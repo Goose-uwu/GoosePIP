@@ -104,8 +104,8 @@ endif()
 # ---------------------------------------------------------------------------
 #  Application
 # ---------------------------------------------------------------------------
-add_executable(${PROJECT_NAME} src/main.c src/hal.c)
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR})
+add_executable(${PROJECT_NAME} src/main.cpp src/hal.c src/pip_renderer.cpp ../pip.cpp)
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(${PROJECT_NAME} PRIVATE lvgl ${DEMO_LIBS} ${UI_LIB} ${BACKEND_LIBS})
 
 # Keep the exe in bin/, not bin/<config>/, where .vscode/launch.json expects it.

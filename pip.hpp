@@ -16,6 +16,6 @@ public:
     Scene get_scene() const;
     long long get_current_time_ms() const;
 
-    void advance_time(long long elapsed_ms);
+    bool advance_time(long long elapsed_ms);
 };
 
