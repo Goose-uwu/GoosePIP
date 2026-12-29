@@ -1,0 +1,8 @@
+/app
+*.o
+*.d
+/gpt/a.out
+/gpt/goosepip
+/gpt/pip-sim
+core
+core.[0-9]*
