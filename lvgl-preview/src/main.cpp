@@ -65,7 +65,8 @@ static void on_pip_timer(lv_timer_t *timer){
     }
 
     if (double_tap && after == Scene::Look) {
-        simulator->renderer.look_right();
+        // simulator->renderer.look_right();
+        simulator->renderer.blink();
     }
 
     simulator->last_tick = now;
