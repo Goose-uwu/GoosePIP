@@ -1,6 +1,6 @@
 #include "connection.hpp"
 
-Connection::Connection(lv_obj_t *screen) : renderer(screen) {
+Connection::Connection(lv_obj_t *screen) : renderer(screen), settings(screen, renderer) {
     constexpr uint32_t PIP_TIMER_PERIOD_MS = 10;
 
     renderer.set_screen_on(false);
@@ -26,12 +26,23 @@ void Connection::on_screen_click(lv_event_t *event) {
 void Connection::on_pip_timer(lv_timer_t *timer) {
     auto *connection = (Connection *)lv_timer_get_user_data(timer);
     uint32_t now = lv_tick_get();
+    uint32_t elapsed_ms = now - connection->last_tick;
+    connection->last_tick = now;
+
+    // Пока открыт отдельный экран настроек, Пип ждёт нашего возвращения.
+    if (connection->settings.is_open()) {
+        connection->holding = false;
+        connection->petting_active = false;
+        connection->pip.restart_idle();
+        return;
+    }
 
     Scene before = connection->pip.get_scene();
-    bool double_tap = connection->pip.advance_time(now - connection->last_tick, connection->holding);
+    bool double_tap = connection->pip.advance_time(elapsed_ms, connection->holding);
     Scene after = connection->pip.get_scene();
 
     if (before != after) {
+        connection->settings.set_launcher_visible(after == Scene::Look);
         if (after == Scene::Off) {
             connection->renderer.close_eyes_and_hide();
         } else {
@@ -51,8 +62,6 @@ void Connection::on_pip_timer(lv_timer_t *timer) {
             connection->renderer.blink();
         }
     }
-
-    connection->last_tick = now;
 }
 
 void Connection::on_screen_hold(lv_event_t *event){

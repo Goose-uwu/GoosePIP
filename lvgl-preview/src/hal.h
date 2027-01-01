@@ -22,6 +22,10 @@ extern "C" {
  */
 lv_display_t * hal_init(int32_t hor_res, int32_t ver_res);
 
+#if LV_USE_SDL && !LV_USE_WINDOWS
+void hal_preview_volume(int percent);
+#endif
+
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

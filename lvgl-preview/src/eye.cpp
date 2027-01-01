@@ -143,6 +143,7 @@ void Eye::set_base_color(lv_color_t color) {
 
 void Eye::set_color(lv_color_t color) {
     lv_obj_set_style_bg_color(eye, color, 0);
+    lv_obj_set_style_line_color(shape_line, color, 0);
 }
 
 void Eye::reset() {

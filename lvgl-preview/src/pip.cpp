@@ -13,18 +13,28 @@ void Pip::tap(){
     tap_deadline_ms = current_time_ms + 300;
 };
 
-bool Pip::advance_time(long long elapsed_ms, bool holding){
+void Pip::schedule_idle(long long since_ms) {
     constexpr int SCREEN_IDLE_MS = 10000;
     constexpr int IDLE_ANIMATION_MS = 5000;
+    scene_deadline_ms = since_ms + SCREEN_IDLE_MS;
+    idle_animation_deadline_ms = since_ms + IDLE_ANIMATION_MS;
+}
 
+void Pip::restart_idle() {
+    tap_count = 0;
+    if (scene == Scene::Look) {
+        schedule_idle(current_time_ms);
+    }
+}
+
+bool Pip::advance_time(long long elapsed_ms, bool holding){
     bool double_tap = false;
 
     current_time_ms+=elapsed_ms;
     if (tap_count > 0 && current_time_ms >= tap_deadline_ms) {
         if (tap_count == 2) {
             scene = Scene::Look;
-            scene_deadline_ms = tap_deadline_ms + SCREEN_IDLE_MS;
-            idle_animation_deadline_ms = tap_deadline_ms + IDLE_ANIMATION_MS;
+            schedule_idle(tap_deadline_ms);
 
             double_tap = true;
         }
@@ -32,8 +42,7 @@ bool Pip::advance_time(long long elapsed_ms, bool holding){
     }
 
     if (scene == Scene::Look && holding) {
-        scene_deadline_ms = current_time_ms + SCREEN_IDLE_MS;
-        idle_animation_deadline_ms = current_time_ms + IDLE_ANIMATION_MS;
+        schedule_idle(current_time_ms);
     }
 
     if (scene == Scene::Look &&  current_time_ms >= scene_deadline_ms) {

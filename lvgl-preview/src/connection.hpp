@@ -3,6 +3,7 @@
 #include "lvgl/lvgl.h"
 #include "pip.hpp"
 #include "pip_renderer.hpp"
+#include "settings_menu.hpp"
 
 #include <cstdio>
 using std::puts;
@@ -10,6 +11,7 @@ using std::puts;
 class Connection {
 private:
     PipRenderer renderer;
+    SettingsMenu settings;
     Pip pip{};
     uint32_t last_tick = lv_tick_get();
 

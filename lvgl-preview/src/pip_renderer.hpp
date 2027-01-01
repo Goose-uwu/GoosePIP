@@ -20,6 +20,7 @@ private:
 
     Eye left_eye;
     Eye right_eye;
+    lv_color_t background_color = lv_color_hex(DEFAULT_BACKGROUND_HEX);
 
     lv_anim_timeline_t *look_timeline = nullptr;
 
@@ -34,6 +35,10 @@ private:
     static void hide_after_close(lv_anim_t *anim);
     
 public:
+    static constexpr uint32_t DEFAULT_LEFT_EYE_HEX = 0x0088FF;
+    static constexpr uint32_t DEFAULT_RIGHT_EYE_HEX = 0xFF9A00;
+    static constexpr uint32_t DEFAULT_BACKGROUND_HEX = 0x121212;
+
     explicit PipRenderer(lv_obj_t *screen);
     void look_right();
 
@@ -41,6 +46,9 @@ public:
     void look_around();
 
     void set_screen_on(bool on);
+    void reset_face();
+    void set_eye_colors(lv_color_t left, lv_color_t right);
+    void set_background_color(lv_color_t color);
     void set_eye_offset(int dx, int dy);
 
     void look_at(int x, int y, uint32_t elapsed_ms);

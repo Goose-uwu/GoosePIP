@@ -1,7 +1,5 @@
 #include "pip_renderer.hpp"
 
-constexpr uint32_t FACE_BG_HEX = 0x121212;
-
 // Смещение от обычного положения до крайней точки осмотра.
 static constexpr int LOOK_DISTANCE_PX = 10;
 
@@ -32,7 +30,7 @@ lv_obj_t *PipRenderer::create_face(lv_obj_t *screen){
     lv_obj_remove_style_all(face);
 
     // фон
-    lv_obj_set_style_bg_color(face, lv_color_hex(FACE_BG_HEX), 0);
+    lv_obj_set_style_bg_color(face, lv_color_hex(DEFAULT_BACKGROUND_HEX), 0);
     lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
 
     // lv_pct() говорит LVGL, что размер задан в процентах от доступной области родителя.
@@ -45,8 +43,8 @@ lv_obj_t *PipRenderer::create_face(lv_obj_t *screen){
 
 PipRenderer::PipRenderer(lv_obj_t *screen)
     : face(create_face(screen)),
-      left_eye(face, LEFT_EYE_X_PX, EYE_Y_PX, EYE_WIDTH_PX, EYE_HEIGHT_PX, lv_color_hex(0x0088FF)),
-      right_eye(face, RIGHT_EYE_X_PX, EYE_Y_PX, EYE_WIDTH_PX, EYE_HEIGHT_PX, lv_color_hex(0xFF9A00))
+      left_eye(face, LEFT_EYE_X_PX, EYE_Y_PX, EYE_WIDTH_PX, EYE_HEIGHT_PX, lv_color_hex(DEFAULT_LEFT_EYE_HEX)),
+      right_eye(face, RIGHT_EYE_X_PX, EYE_Y_PX, EYE_WIDTH_PX, EYE_HEIGHT_PX, lv_color_hex(DEFAULT_RIGHT_EYE_HEX))
 {
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x000000), 0);
 }
@@ -70,14 +68,29 @@ void PipRenderer::look_right(){
 
 void PipRenderer::set_screen_on(bool on) {
     if (!on) {
-        // Останавливаем весь осмотр и освобождаем его таймлайн.
-        lv_anim_timeline_delete(look_timeline);
-        look_timeline = nullptr;
-        lv_anim_delete(this, blink_frame);
-        left_eye.reset();
-        right_eye.reset();
+        reset_face();
     }
     lv_obj_set_hidden(face, !on);
+}
+
+void PipRenderer::reset_face() {
+    lv_anim_timeline_delete(look_timeline);
+    look_timeline = nullptr;
+    lv_anim_delete(this, blink_frame);
+    lv_anim_delete(this, blush_frame);
+    left_eye.reset();
+    right_eye.reset();
+    lv_obj_set_style_bg_color(face, background_color, 0);
+}
+
+void PipRenderer::set_eye_colors(lv_color_t left, lv_color_t right) {
+    left_eye.set_base_color(left);
+    right_eye.set_base_color(right);
+}
+
+void PipRenderer::set_background_color(lv_color_t color) {
+    background_color = color;
+    lv_obj_set_style_bg_color(face, color, 0);
 }
 
 void PipRenderer::set_eye_offset(int dx, int dy){
@@ -258,7 +271,7 @@ void PipRenderer::blush_frame(void *renderer, int32_t amount){
     constexpr uint32_t BLUSH_BG_HEX = 0x32191E;
 
     auto *render = (PipRenderer *)renderer;
-    lv_color_t color = lv_color_mix(lv_color_hex(BLUSH_BG_HEX),lv_color_hex(FACE_BG_HEX),amount);
+    lv_color_t color = lv_color_mix(lv_color_hex(BLUSH_BG_HEX), render->background_color, amount);
     lv_obj_set_style_bg_color(render->face, color, 0);
 };
 

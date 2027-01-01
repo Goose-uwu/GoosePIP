@@ -14,6 +14,8 @@ private:
     long long tap_deadline_ms = 0;
     long long scene_deadline_ms = 0;
     long long idle_animation_deadline_ms = 0;
+
+    void schedule_idle(long long since_ms);
 public:
     void tap();
 
@@ -23,5 +25,6 @@ public:
     bool advance_time(long long elapsed_ms, bool holding = false);
     bool take_idle_animation();
     void keep_screen_on_for(long long duration_ms);
+    void restart_idle();
 };
 

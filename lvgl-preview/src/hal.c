@@ -36,6 +36,7 @@ lv_display_t * hal_init(int32_t hor_res, int32_t ver_res)
 
 #elif LV_USE_SDL
 
+#include LV_SDL_INCLUDE_PATH
 #include <stdlib.h>
 
 lv_display_t * hal_init(int32_t hor_res, int32_t ver_res)
@@ -59,6 +60,41 @@ lv_display_t * hal_init(int32_t hor_res, int32_t ver_res)
     lv_indev_set_group(keyboard, group);
 
     return disp;
+}
+
+void hal_preview_volume(int percent)
+{
+    enum { SAMPLE_RATE = 24000, TONE_HZ = 600, TONE_MS = 140, FADE_MS = 10 };
+    static SDL_AudioDeviceID device;
+
+    if(percent == 0) {
+        if(device) SDL_ClearQueuedAudio(device);
+        return;
+    }
+    if(!device) {
+        if(SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return;
+        SDL_AudioSpec spec = {0};
+        spec.freq = SAMPLE_RATE;
+        spec.format = AUDIO_S16SYS;
+        spec.channels = 1;
+        spec.samples = 512;
+        device = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
+        if(!device) return;
+    }
+
+    enum { SAMPLE_COUNT = SAMPLE_RATE * TONE_MS / 1000, FADE_COUNT = SAMPLE_RATE * FADE_MS / 1000 };
+    int16_t samples[SAMPLE_COUNT];
+    const int half_wave = SAMPLE_RATE / (2 * TONE_HZ);
+    for(int i = 0; i < SAMPLE_COUNT; ++i) {
+        int step = i % (2 * half_wave);
+        int wave = step < half_wave ? step : 2 * half_wave - step;
+        int fade = LV_MIN(FADE_COUNT, LV_MIN(i, SAMPLE_COUNT - 1 - i));
+        samples[i] = (2 * wave - half_wave) * 70 * percent * fade / (100 * FADE_COUNT);
+    }
+
+    SDL_ClearQueuedAudio(device);
+    SDL_QueueAudio(device, samples, sizeof(samples));
+    SDL_PauseAudioDevice(device, 0);
 }
 
 #else
