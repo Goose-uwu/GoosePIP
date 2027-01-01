@@ -23,6 +23,7 @@ Eye::Eye(lv_obj_t *parent, int x, int y, int width, int height, lv_color_t color
     lv_obj_set_overflow_visible(opening, false);
 
     eye = lv_obj_create(opening);
+    lv_obj_set_clickable(eye, false);
     lv_obj_set_size(eye, base_width, base_height);
     lv_obj_set_pos(eye, 0, 0);
     lv_obj_set_style_bg_color(eye, base_color, 0);
@@ -36,7 +37,7 @@ Eye::Eye(lv_obj_t *parent, int x, int y, int width, int height, lv_color_t color
     lv_obj_remove_style_all(shape_line);
     lv_obj_set_pos(shape_line, 0, 0);
     lv_obj_set_style_line_color(shape_line, base_color, 0);
-    lv_obj_set_style_line_width(shape_line, 4, 0);
+    lv_obj_set_style_line_width(shape_line, 10, 0);
     lv_obj_set_style_line_rounded(shape_line, true, 0);
     lv_obj_set_hidden(shape_line, true);
 }

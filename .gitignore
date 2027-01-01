@@ -1,4 +1,9 @@
 /app
+/tests/pip_test
+.env
+.env.local
+secrets.h
+secrets.hpp
 *.o
 *.d
 /gpt/a.out

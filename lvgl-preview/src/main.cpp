@@ -6,8 +6,7 @@
 
 #include "lvgl/lvgl.h"
 #include "hal.h"
-#include "pip.hpp"
-#include "pip_renderer.hpp"
+#include "connection.hpp"
 
 #if HAS_UI
 /* Header exported by the LVGL Editor into the ui/ folder */
@@ -32,46 +31,6 @@ static void msleep(uint32_t ms) { Sleep(ms); }
 static void msleep(uint32_t ms) { usleep(ms * 1000); }
 #endif
 
-#include <stdio.h>
-
-
-struct Simulator {
-    PipRenderer renderer;
-    Pip pip{};
-    uint32_t last_tick = lv_tick_get();
-};
-
-static void on_screen_click(lv_event_t *event){
-    puts("click");
-
-    // Eyes *eyes = static_cast<Eyes *>(lv_event_get_user_data(event));
-    // eyes->pip.tap();
-    auto *simulator = static_cast<Simulator *>(lv_event_get_user_data(event));
-    simulator->pip.tap();
-
-    // look_right(eyes->left, eyes->right);
-};
-
-static void on_pip_timer(lv_timer_t *timer){
-    auto *simulator = static_cast<Simulator *>(lv_timer_get_user_data(timer));
-    uint32_t now = lv_tick_get();
-
-    Scene before = simulator->pip.get_scene();
-    bool double_tap = simulator->pip.advance_time(now - simulator->last_tick);
-    Scene after = simulator->pip.get_scene();
-
-    if (before != after) {
-        simulator->renderer.set_screen_on(after == Scene::Look);
-    }
-
-    if (double_tap && after == Scene::Look) {
-        // simulator->renderer.look_right();
-        simulator->renderer.blink();
-    }
-
-    simulator->last_tick = now;
-}
-
 int main(void)
 {
     lv_init();
@@ -94,26 +53,7 @@ int main(void)
      *     lv_screen_load(home_create());
      */
 #else
-    /* No UI exported yet: run the widgets demo.
-     * Export your UI from the LVGL Editor into ui/ to see it here. */
-    lv_obj_set_style_bg_color(lv_screen_active(), lv_color_hex(0x121212), 0);
-    
-    // Первая строка берёт текущий экран, вторая делает его кликабельным, 
-    // третья говорит LVGL вызвать on_screen_click при клике. NULL означает, 
-    // что мы пока не передаём функции дополнительные данные. События LVGL
-    lv_obj_t *screen = lv_screen_active();
-    Simulator simulator{PipRenderer{screen}};
-
-    // выключение 
-    simulator.renderer.set_screen_on(false);
-
-    lv_obj_set_clickable(screen, true);
-    
-    // добавил
-    lv_timer_create(on_pip_timer, 10, &simulator);
-    
-    // 3 строка -> 
-    lv_obj_add_event_cb(screen, on_screen_click, LV_EVENT_CLICKED, &simulator);
+    Connection connection{lv_screen_active()};
 #endif
 
     lv_unlock();

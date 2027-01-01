@@ -36,9 +36,15 @@ lv_display_t * hal_init(int32_t hor_res, int32_t ver_res)
 
 #elif LV_USE_SDL
 
+#include <stdlib.h>
+
 lv_display_t * hal_init(int32_t hor_res, int32_t ver_res)
 {
     lv_display_t * disp = lv_sdl_window_create(hor_res, ver_res);
+    if(disp && getenv("GOOSEPIP_DEMO")) {
+        lv_sdl_window_set_title(disp, "GoosePIP");
+        lv_sdl_window_set_zoom(disp, 2.0f);
+    }
 
     /* Keyboard and encoder-like input (Tab, arrows, Enter) navigate this group */
     lv_group_t * group = lv_group_create();
